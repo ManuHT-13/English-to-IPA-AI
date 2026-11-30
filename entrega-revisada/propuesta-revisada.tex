@@ -1,0 +1,85 @@
+% Propuesta revisada · PLE 2026-27 · Tarea 9 (G2P)
+% Compilar con XeLaTeX o LuaLaTeX (hace falta Unicode para el AFI):
+%   xelatex propuesta-revisada.tex
+\documentclass[10pt,a4paper]{article}
+\usepackage[a4paper,top=1.1cm,bottom=1.1cm,left=1.5cm,right=1.5cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}   % cubre los símbolos del AFI
+\setsansfont{Liberation Sans}
+\usepackage[spanish,es-noshorthands]{babel}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{microtype}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parskip}{2pt}
+\titleformat{\section}{\sffamily\bfseries}{\thesection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{5pt}{1pt}
+\setlist{nosep,leftmargin=1.1em}
+\newcommand{\afi}[1]{/#1/}
+\newcommand{\no}{\,\ensuremath{\times}}
+
+\begin{document}
+\fontsize{9.4}{11}\selectfont
+
+{\sffamily\bfseries\large Propuesta revisada · Tarea 9, G2P: el vocabulario técnico de la carrera, del inglés escrito al AFI}\\[2pt]
+Manuel Hernando Torres y Omar Ouahri Vigil · PLE 2026-27\\
+\textbf{Tercer anotador: necesitamos uno.}
+\textbf{Reparto:} Omar, espeak-ng y la medida (normalización, PER, remuestreo); Manuel, ByT5 y el oro (lista de palabras, convención). Los dos transcribimos por separado las mismas veinte palabras y hacemos juntos el consenso y la clasificación de los fallos.
+
+\section{La tarea}
+Pasar una palabra inglesa escrita a su pronunciación en el alfabeto fonético internacional (AFI), inglés de Estados Unidos: \emph{queue} → \afi{kju}. Trabajamos con vocabulario de informática, que mezcla siglas, nombres de herramientas recientes y grafías irregulares.
+
+\section{Los datos}
+\textbf{La lista de palabras y su pronunciación son nuestras}: las elegimos y las transcribimos a mano nosotros, sin copiarlas de ningún diccionario. Serán entre 100 y 150 palabras de tres tipos: \textbf{siglas} (SQL, CPU, API), \textbf{nombres nuevos} (PyTorch, GitHub, Kubernetes) y \textbf{grafías engañosas} (queue, daemon, algorithm). Están en un fichero \texttt{casos.tsv} con las columnas \texttt{palabra}, \texttt{afi} y \texttt{tipo}. Ya están hechas las 15 de la tabla del apartado 6.
+
+\section{La herramienta clásica}
+\textbf{espeak-ng} (\texttt{-v en-us --ipa}): un diccionario de excepciones y reglas de letra a sonido. Se ejecuta con el cuaderno de arranque \texttt{tarea-9-fonetica}.
+
+\section{La moderna}
+\textbf{ByT5 de CharsiuG2P} (\texttt{charsiu/g2p\_multilingual\_byT5\_small\_100}, con \texttt{<eng-us>}): un Transformer que lee byte a byte, entrenado con diccionarios de cien lenguas, ejecutado con el mismo cuaderno.
+
+\section{La medida y el oro}
+\textbf{Notación del oro: la del CMU Pronouncing Dictionary, escrita en AFI}, en transcripción amplia. Vocales \afi{i ɪ eɪ ɛ æ ɑ ɔ oʊ ʊ u ʌ ə ɚ aɪ aʊ ɔɪ}; consonantes \afi{p b t d k g f v θ ð s z ʃ ʒ h tʃ dʒ m n ŋ l r j w}. Sin acentos ni \afi{ː}. Las siglas se transcriben deletreadas, letra a letra. Si hay dos pronunciaciones, la primera del CMU, o la de clase si la palabra no está en él.\\
+\textbf{Normalización, escrita antes de medir y aplicada igual a las dos herramientas y a los anotadores:} se quitan los acentos (ˈ ˌ), \afi{ː}, los espacios y los puntos; \afi{ɫ}→\afi{l}, \afi{ɾ}→\afi{t}, \afi{ɝ, ɜ, ər}→\afi{ɚ}, \afi{ɹ}→\afi{r}, \afi{ɡ}→\afi{g}, \afi{ᵻ}→\afi{ɪ}, \afi{ɐ}→\afi{ə}, \afi{l̩, n̩}→\afi{əl, ən}. \textbf{No} se normalizan \afi{ə}/\afi{ʌ} ni \afi{ɑ}/\afi{ɔ}: cuentan como error, y al clasificar decimos si son discutibles.\\
+\textbf{Medida principal: el PER por fonema}, la distancia de edición sobre la transcripción partida en fonemas, donde \afi{aɪ}, \afi{tʃ}, \afi{dʒ}… cuentan como uno. Damos además el PER por símbolo del cuaderno (\texttt{jiwer.cer}) y el porcentaje de palabras exactas. Con el oro completo, remuestreo (\emph{bootstrap}) para ver si la diferencia es real.\\
+\textbf{El acuerdo:} cada uno transcribe por su cuenta las mismas veinte palabras, antes de hablarlas. Medimos el PER entre los dos, que es el techo, y después hacemos el consenso, que pasa al oro. Cada desacuerdo se aclara por escrito en la convención.
+
+\section{Tres fallos que esperáis}
+\textbf{Comprobado con el cuaderno sobre 15 palabras nuestras} (\texttt{tarea-9-fonetica-nuestros-casos.ipynb}). Las transcripciones están normalizadas; \ensuremath{\times} marca las que no coinciden con el oro.
+
+\smallskip
+{\small\centering
+\begin{tabular}{@{}lllll@{\hspace{1.2em}}lllll@{}}
+\toprule
+palabra & tipo & oro & espeak-ng & ByT5 & palabra & tipo & oro & espeak-ng & ByT5\\
+\midrule
+SQL & sigla & ɛskjuɛl & ɛskjuɛl & sikjulɛt\no & queue & grafía & kju & kju & kjuə\no\\
+CPU & sigla & sipiju & sipiju & sipiju & cache & grafía & kæʃ & kæʃ & kæʃ\\
+API & sigla & eɪpiaɪ & eɪpiaɪ & eɪpiaɪ & daemon & grafía & dimən & dimən & dimən\\
+PyTorch & nueva & paɪtɔrtʃ & paɪtɔrtʃ & paɪtɔrk\no & tuple & grafía & tupəl & tupəl & tupəl\\
+GitHub & nueva & gɪthʌb & gɪthʌb & dʒɪthəb\no & sudo & grafía & sudu & sudoʊ\no & sudoʊ\no\\
+Kubernetes & nueva & kubɚnɛtiz & kubɚnɛtiz & kjubɚnits\no & regex & grafía & rɛdʒɛks & rɪdʒɛks\no & rɛgɛks\no\\
+NumPy & nueva & nʌmpaɪ & nʌmpaɪ & nəmpaɪə\no & algorithm & grafía & ælgɚɪðəm & ælgɚɪθəm\no & ælgɚɪðəm\\
+Linux & nueva & lɪnəks & lɪnʌks\no & laɪnəks\no & & & & & \\
+\bottomrule
+\end{tabular}\par}
+\smallskip
+
+\textbf{PER por fonema: espeak-ng 4,8\,\%; ByT5 20,5\,\%} (por símbolo: 5,6\,\% y 23,6\,\%). Palabras exactas: 73\,\% y 40\,\%. Por tipo de palabra (espeak-ng / ByT5): siglas, 0 / 23,5\,\%; nuevas, 3,1 / 31,2\,\%; grafías engañosas, 8,8 / 8,8\,\%. Con 15 palabras, estas cifras son solo orientativas.
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \textbf{Siglas}: esperábamos que espeak-ng las deletrease y ByT5 las leyese como palabra. \textbf{Se cumple a medias}: espeak-ng deletrea las tres; ByT5 deletrea CPU y API, pero en SQL se inventa \emph{ˈsiˈkjuˈɫɛt}, un fallo de \textbf{pronunciación}.
+\item \textbf{Nombres nuevos}: esperábamos que ByT5 inventase sonidos. \textbf{Se cumple}: PyTorch → \emph{ˈpaɪˈtɔɹk} (lee la \emph{ch} como en \emph{chorus}) y GitHub → \emph{ˈdʒɪtˈhəb} (lee la \emph{g} como en \emph{giraffe}), las dos de \textbf{pronunciación}. espeak-ng acierta porque parte la palabra por las mayúsculas (\emph{pˈaɪ tˈɔːɹtʃ}).
+\item \textbf{Grafías engañosas}: esperábamos que fallasen las reglas de espeak-ng. \textbf{No se cumple}: queue, cache y daemon están en su diccionario, y las dos herramientas empatan. Fallos de espeak-ng: algorithm → \emph{ˈælɡɚɹˌɪθəm} (lee \afi{θ} en lugar de \afi{ð}, de \textbf{pronunciación}) y Linux → \emph{lˈɪnʌks} (\afi{ʌ} en lugar de \afi{ə} en sílaba átona; según nuestra regla cuenta como error, aunque es \textbf{discutible}, de notación). ByT5 añade una \afi{ə} final a queue (\emph{ˈkjuə}) y a NumPy, de \textbf{pronunciación}.
+\end{enumerate}
+\textbf{Duda del oro}: en \emph{sudo}, las dos herramientas dicen \afi{sudoʊ} y nuestro oro, \afi{sudu}. No lo cambiamos después de ver las salidas: lo decide el acuerdo entre los dos anotadores.
+
+\section{Si sobra tiempo}
+Varios chats grandes con el mismo mensaje para las cien palabras, medidos igual; el inglés británico frente al americano (\texttt{en-gb} / \texttt{eng-uk}); y detectar rima y aliteración en poemas, sobre el texto escrito frente al AFI.
+
+\end{document}
